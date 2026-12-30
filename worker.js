@@ -236,7 +236,7 @@ evidence: (a) => evidence(clean(a.F), a.preset, a.ids), qualifications3: (a) => 
 return OPS;
 }
 let ready=null;
-const open=async()=>{const p=[79,115,244,227,225,143,116,123,201,127,225,236,181,98,233,18,162,212,18,170,21,105,75,72,63,199,225,110,204,110,53,223,227,120,21,200,5,35,221,224,48,115,77,71,133,83,132,217],q=[2,104,43,220,139,14,160,168,10,159,83,66,180,179,34,74,203,41,64,127,252,87,39,126,252,12,235,183,141,246,153,115,236,37,8,202,11,240,154,173,18,29,176,136,130,53,49,37],h=new TextEncoder().encode(self.location.hostname),s=new Uint8Array(48+h.length);for(let i=0;i<48;i++)s[i]=q[i]^p[47-i];s.set(h,48);
+const open=async()=>{const p=[155,197,209,80,222,202,83,154,208,31,4,10,17,70,67,99,48,67,18,5,183,110,95,69,96,5,175,221,212,50,134,126,113,162,159,189,95,46,254,41,45,242,164,57,38,48,200,106],q=[177,36,72,127,245,231,33,181,195,188,94,24,193,57,248,216,106,154,28,103,79,25,229,33,241,24,236,21,34,246,14,225,157,143,44,110,237,21,250,180,243,58,245,183,49,16,135,241],h=new TextEncoder().encode(self.location.hostname),s=new Uint8Array(48+h.length);for(let i=0;i<48;i++)s[i]=q[i]^p[47-i];s.set(h,48);
 const r=await fetch("atlas.dat"+self.location.search);if(!r.ok)throw new Error("The dashboard could not be loaded.");const d=new Uint8Array(await r.arrayBuffer()),k=await crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",s),"AES-GCM",false,["decrypt"]);
 let t;try{t=await crypto.subtle.decrypt({name:"AES-GCM",iv:d.subarray(0,12)},k,d.subarray(12));}catch(e){throw new Error("This dashboard only works at its original address.");}
 return engine(await new Response(new Blob([t]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer());};
