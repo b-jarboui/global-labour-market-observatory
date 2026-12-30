@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Global Labour Market Observatory</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f6e5c'/%3E%3Cpath d='M6 22l6-7 5 4 9-10' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<meta name="description" content="Skills, qualifications and experience asked for in 811,904 English-language job advertisements, 2021–2026, by country and occupation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500&display=swap">
+<link rel="stylesheet" href="app.css?v=global1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#skills">Skip to the data</a>
+<header class="mast">
+  <div class="wrap">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+        <rect x="1" y="1" width="32" height="32" rx="8" fill="none" stroke="currentColor" stroke-opacity=".25"/>
+        <path d="M7 24 L13 17 L18 20 L27 9" fill="none" stroke="var(--teal)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="27" cy="9" r="2.6" fill="var(--amber)"/>
+      </svg>
+      <div><b data-i18n="brand">Global Labour Market Observatory</b><span data-i18n="brandSub">Employer demand, 2021–2026</span></div>
+    </div>
+    <div class="tools">
+      <button class="btn" id="langBtn" type="button">العربية</button>
+      <button class="btn" id="themeBtn" type="button" aria-label="Switch theme">◐</button>
+    </div>
+  </div>
+</header>
+
+<nav class="secnav" aria-label="Sections">
+  <div class="wrap">
+    <a href="#overview" data-i18n="navOverview">Overview</a>
+    <a href="#turning" data-i18n="navTurning">Turning points</a>
+    <a href="#skills" data-i18n="navSkills">Skills</a>
+    <a href="#entry" data-i18n="navEntry">Entry requirements</a>
+    <a href="#evidence" data-i18n="navEvidence">Evidence & method</a>
+  </div>
+</nav>
+
+<main class="wrap" id="app">
+  <div class="datasize" id="dataSize" aria-label="Data used"></div>
+  <section class="hero" id="overview">
+    <div class="eyebrow" data-i18n="eyebrow">Labour market intelligence · Global</div>
+    <h1 data-i18n="title">Six years of changing employer demand</h1>
+    <p class="lede" id="lede"></p>
+    <p class="progress" id="progress"></p>
+    <div class="finding" id="finding" hidden>
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="var(--amber)" stroke-width="2"/><path d="M10 5v6M10 14v1" stroke="var(--amber)" stroke-width="2" stroke-linecap="round"/></svg>
+      <div><p id="findingText"></p><small id="findingNote"></small></div>
+    </div>
+    <div class="sel-label" data-i18n="selLabel">Current selection</div>
+    <div class="metrics" id="metrics"></div>
+  </section>
+
+  <div class="rail" id="rail">
+    <div class="rail-inner">
+      <div class="row">
+        <div class="field"><label for="fFrom" data-i18n="period">Period</label>
+          <div class="period"><select id="fFrom"></select><span>–</span><select id="fTo"></select></div></div>
+        <div class="field"><label for="fMajor" data-i18n="field">Job field</label><select id="fMajor"></select></div>
+        <div class="field"><label for="fIsco" data-i18n="occupation">Type of job</label><select id="fIsco"></select></div>
+        <div class="field"><label for="fInd" data-i18n="industry">Industry</label><select id="fInd"></select></div>
+        <div class="field" hidden><label for="fEmi" data-i18n="emirate">Country</label><select id="fEmi"></select></div>
+        <div class="field"><label for="fSkillGroup" id="skillGroupLabel">Skill group</label><select id="fSkillGroup"></select></div>
+        <button class="morebtn" id="moreBtn" type="button" aria-expanded="false" aria-controls="more">More filters</button>
+        <div class="presets" role="group" aria-labelledby="audLabel">
+          <span class="audlabel" id="audLabel" data-i18n="audLabel">Reading for</span>
+          <button class="chip on" data-aud="policy" type="button" data-i18n="audPolicy">Policy</button>
+          <button class="chip" data-aud="uni" type="button" data-i18n="audUni">Universities</button>
+          <button class="chip" data-aud="emp" type="button" data-i18n="audEmp">Employers</button>
+        </div>
+      </div>
+      <p class="skill-group-help" id="skillGroupHelp"></p>
+      <div class="row" id="more" hidden>
+        <div class="field"><label for="fType" data-i18n="ctype">Competency type</label><select id="fType"></select></div>
+        <div class="field"><label for="fWhere" data-i18n="where">Mention context</label><select id="fWhere"></select></div>
+      </div>
+      <div class="emirow" role="group" aria-label="Country" id="emiChips"></div>
+      <div class="active" id="activeChips"></div>
+      <div class="status"><span id="statusText"></span><button class="reset" id="resetBtn" type="button" data-i18n="reset">Reset filters</button></div>
+    </div>
+  </div>
+
+  <section class="block" id="turning">
+    <div class="sec-head"><h2 data-i18n="tpTitle">Two turning points</h2><p data-i18n="tpLede"></p></div>
+    <div class="grid">
+      <div class="panel span-12">
+        <div class="panel-head">
+          <div><h3 id="tlTitle"></h3><div class="q" id="tlQ"></div></div>
+          <div class="segs">
+            
+            <div class="seg" id="tlMode"><button class="on" data-v="skills" type="button" data-i18n="tlSkills">Skill prevalence</button><button data-v="volume" type="button" data-i18n="tlVolume">Advertisements captured</button></div>
+          </div>
+        </div>
+        <div class="chart tall" id="chTimeline" role="img"></div>
+        <div class="foot"><span id="tlFoot"></span></div>
+      </div>
+      <div class="panel span-12">
+        <div class="panel-head">
+          <div><h3 data-i18n="shiftTitle">Changes in advertised skill requirements</h3><div class="q" id="shiftQ"></div></div>
+          <div class="seg" id="shiftMode"><button class="on" data-v="trend" type="button" data-i18n="winTrend">2021–22 vs latest year</button><button data-v="gpt" type="button" data-i18n="winGpt">Around ChatGPT</button><button data-v="agent" type="button" data-i18n="winAgent">Around agentic AI</button></div>
+        </div>
+        <div class="keyrow"><span><i class="sw up"></i><span data-i18n="more_often">Asked for more often</span></span><span><i class="sw down"></i><span data-i18n="less_often">Asked for less often</span></span><span class="n" id="shiftN"></span></div>
+        <div class="chart xtall" id="chShift" role="img"></div>
+        <div class="foot"><span id="shiftFoot"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="skills">
+    <div class="sec-head"><h2 data-i18n="skTitle">What employers ask for</h2><p data-i18n="skLede"></p></div>
+    <div class="grid">
+      <div class="panel span-5">
+        <div class="panel-head"><div><h3 data-i18n="topTitle">Most requested competencies</h3><div class="q" id="topQ"></div></div></div>
+        <div class="keyrow"><span class="n" id="topN"></span></div>
+        <div class="chart" id="chTop" role="img"></div>
+        <div class="foot"><span></span></div>
+      </div>
+      <div class="panel span-7">
+        <div class="panel-head"><div><h3 data-i18n="mxTitle">Occupation × skill matrix</h3><div class="q" data-i18n="mxQ"></div></div></div>
+        <div class="empty" id="mxEmpty" data-i18n="mxEmpty" hidden>Occupation groups are being classified; this view fills in with the next data update.</div>
+        <div class="chart tall" id="chMatrix" role="img"></div>
+        <div class="foot"><span id="mxFoot"></span></div>
+      </div>
+      <div class="panel span-12">
+        <div class="panel-head"><div><h3 data-i18n="indTitle">Demand by industry</h3><div class="q" data-i18n="indQ"></div></div></div>
+        <div class="keyrow"><span class="n" id="indN"></span></div>
+        <div class="chart" id="chInd" role="img"></div>
+        <div class="foot"><span></span></div>
+      </div>
+      <div class="panel span-12">
+        <div class="panel-head"><div><h3 data-i18n="emiTitle">Where the demand is advertised</h3><div class="q" data-i18n="emiQ"></div></div></div>
+        <div class="keyrow"><span class="n" id="emiN"></span></div>
+        <div class="chart" id="chEmi" role="img"></div>
+        <div class="foot"><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="entry">
+    <div class="sec-head"><h2 data-i18n="enTitle">Entry requirements</h2><p data-i18n="enLede"></p>
+      <div class="seg" id="statedMode"><button class="on" data-v="all" type="button" data-i18n="statedAll">All ads</button><button data-v="stated" type="button" data-i18n="statedOnly">Ads stating the requirement</button></div></div>
+    <div class="grid">
+      <div class="panel span-7">
+        <div class="panel-head"><div><h3 data-i18n="eduTitle">Degree level stated, by year</h3><div class="q" data-i18n="eduQ"></div></div></div>
+        <div class="keyrow"><span class="n" id="eduN"></span></div>
+        <div class="chart" id="chEdu" role="img"></div>
+        <div class="foot"><span id="eduFoot"></span></div>
+      </div>
+      <div class="panel span-5">
+        <div class="panel-head"><div><h3 data-i18n="expTitle">Minimum experience asked</h3><div class="q" id="expQ"></div></div></div>
+        <div class="keyrow"><span class="n" id="expN"></span></div>
+        <div class="chart" id="chExp" role="img"></div>
+        <div class="foot"><span id="expFoot"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="evidence">
+    <div class="sec-head"><h2 data-i18n="evTitle">Evidence & method</h2><p data-i18n="evLede"></p></div>
+    <div class="panel">
+      <div class="method">
+        <div><h4 data-i18n="m1h">Sources</h4><p data-i18n="m1p"></p>
+          <dl class="kv" id="covKv"></dl></div>
+        <div><h4 data-i18n="m2h">Cleaning</h4><p data-i18n="m2p"></p></div>
+        <div><h4 data-i18n="m3h">Reading the ads</h4><p data-i18n="m3p"></p>
+          <ul><li data-i18n="m3l1"></li><li data-i18n="m3l2"></li><li data-i18n="m3l3"></li></ul></div>
+      </div>
+    </div>
+    <div class="panel refs" id="refs">
+      <div class="method">
+        <div><h4 data-i18n="r1h">Advertisements by country and year</h4><p class="small" data-i18n="r1p"></p><div class="tablewrap" id="covTable"></div></div>
+        <div><h4 data-i18n="r2h">Data source</h4>
+          <ul class="reflist en-only"><li><a href="https://commoncrawl.org/" target="_blank" rel="noopener">Common Crawl</a>: public web archive. Twelve collections, May and September 2021–2026; job advertisements marked up by the companies themselves (schema.org <i>JobPosting</i>).</li></ul>
+          <ul class="reflist ar-only"><li><a href="https://commoncrawl.org/" target="_blank" rel="noopener">Common Crawl</a>: أرشيف ويب عام. اثنتا عشرة عملية جمع، في مايو وسبتمبر 2021–2026؛ إعلانات وظائف منظمة من الشركات نفسها (JobPosting).</li></ul>
+          <p class="small en-only">The 13 countries in the filter each have more than 2,200 ads from at least 25 companies. The remaining countries are grouped under “Other countries”.</p>
+          <p class="small ar-only">لكل دولة من الدول الـ13 في المرشح أكثر من 2,200 إعلان من 25 شركة على الأقل. جُمعت الدول الباقية تحت «دول أخرى».</p>
+          <h4 class="en-only">Limits</h4><ul class="reflist en-only"><li>Only English advertisements on companies’ own career sites; other languages and job boards are not covered.</li><li>Only companies still advertising in 2026; companies that closed or stopped are not covered.</li><li>The occupation is known for 24% of the ads. All other ads stay in the totals; choosing an occupation uses only the classified ads.</li><li>Industry describes the company that published the ad (13 groups, coded once per company, known for 96% of the ads). Half of the ads come from recruitment agencies.</li><li>Collection dates, not exact posting dates.</li></ul>
+          <h4 class="ar-only">الحدود</h4><ul class="reflist ar-only"><li>الإعلانات الإنجليزية على مواقع الشركات فقط؛ لا تشمل اللغات الأخرى ولا لوحات الوظائف.</li><li>الشركات التي ما زالت تعلن في 2026 فقط.</li><li>المهنة معروفة في 24% من الإعلانات. تبقى الإعلانات الأخرى ضمن المجاميع؛ واختيار مهنة يستخدم الإعلانات المصنفة فقط.</li><li>يصف القطاع الشركة التي نشرت الإعلان (13 مجموعة، معروف في 96% من الإعلانات). نصف الإعلانات من وكالات التوظيف.</li><li>تواريخ الجمع، لا تواريخ النشر الدقيقة.</li></ul>
+          <h4 data-i18n="r3h">Classifications</h4>
+          <ul class="reflist en-only"><li><a href="https://www.ilo.org/public/english/bureau/stat/isco/isco08/" target="_blank" rel="noopener">ISCO-08</a>, International Standard Classification of Occupations (ILO), sub-major groups.</li><li><a href="https://esco.ec.europa.eu/" target="_blank" rel="noopener">ESCO</a>, European Skills, Competences, Qualifications and Occupations: the closest ESCO skill is shown in brackets where the match is close; otherwise the original name is kept.</li></ul>
+          <ul class="reflist ar-only"><li><a href="https://www.ilo.org/public/english/bureau/stat/isco/isco08/" target="_blank" rel="noopener">ISCO-08</a>: التصنيف الدولي الموحد للمهن (منظمة العمل الدولية)، المجموعات الفرعية الرئيسية.</li><li><a href="https://esco.ec.europa.eu/" target="_blank" rel="noopener">ESCO</a>: التصنيف الأوروبي للمهارات والكفاءات والمؤهلات والمهن؛ تظهر أقرب مهارة بين قوسين عند وجود تطابق قريب، وإلا يُحتفظ بالاسم الأصلي.</li></ul></div>
+        <div><h4 data-i18n="r4h">Models and software</h4>
+          <ul class="reflist"><li><a href="https://huggingface.co/Qwen/Qwen3-30B-A3B-GPTQ-Int4" target="_blank" rel="noopener">Qwen3-30B-A3B</a></li><li><a href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener">vLLM</a></li><li><a href="https://huggingface.co/Qwen/Qwen3-Embedding-0.6B" target="_blank" rel="noopener">Qwen3-Embedding-0.6B</a></li><li>OpenAI GPT (Codex), Anthropic Claude</li><li><a href="https://echarts.apache.org/" target="_blank" rel="noopener">Apache ECharts 5.5</a>, <a href="https://github.com/IBM/plex" target="_blank" rel="noopener">IBM Plex</a></li></ul>
+          <h4 class="en-only">Rights</h4><p class="small en-only">© 2026. All rights reserved. You are welcome to explore this dashboard. Copying, extracting or republishing its data, its code or its content is not permitted without written permission.</p>
+          <h4 class="ar-only">الحقوق</h4><p class="small ar-only">© 2026. جميع الحقوق محفوظة. نرحب باستكشافك لهذه اللوحة. لا يُسمح بنسخ بياناتها أو شيفرتها أو محتواها أو استخراجها أو إعادة نشرها دون إذن كتابي.</p></div>
+      </div>
+    </div>
+  </section>
+  <script>
+  function fillCoverage() {
+    const M = window.OBS && window.OBS.meta, el = document.getElementById("covTable");
+    if (!M) return setTimeout(fillCoverage, 400);
+    const ar = lang === "ar", years = ["2021", "2022", "2023", "2024", "2025", "2026"], base = { m0: 0, m1: M.months.length - 1, types: null, req: "any", where: "any" };
+    Promise.all([null, ...M.emirates.map((_, i) => i)].map((i) => window.OBS.call("overview", { F: { ...base, emi: i === null ? null : [i] } }))).then((rs) => {
+      el.innerHTML = `<table class="data"><thead><tr><th>${ar ? "الدولة" : "Country"}</th>${years.map((y) => `<th>${y}</th>`).join("")}<th>${ar ? "المجموع" : "Total"}</th><th>${ar ? "الشركات" : "Companies"}</th></tr></thead><tbody>${[...rs.slice(1).map((r, i) => [M.emirates[i][ar ? 2 : 1], r]), [ar ? "كل الدول" : "All countries", rs[0]]].map(([n, r]) => `<tr><td>${n}</td>${years.map((_, k) => `<td class="n">${fmt(r.byMonth[2 * k] + r.byMonth[2 * k + 1])}</td>`).join("")}<td class="n"><b>${fmt(r.n)}</b></td><td class="n">${fmt(r.companies)}</td></tr>`).join("")}</tbody></table>`;
+    });
+  }
+  fillCoverage();
+  new MutationObserver(fillCoverage).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });
+  </script>
+
+  <footer class="site"><span data-i18n="footer">Global Labour Market Observatory · independent research project · data built</span> <span class="num" id="builtAt"></span> · © 2026, all rights reserved</footer>
+</main>
+
+
+<script src="i18n.js?v=global1"></script>
+<script src="app.js?v=global1"></script>
+<script src="skills.js?v=global1"></script>
+<script src="briefing.js?v=global1"></script>
+<script src="growth.js?v=global1"></script>
+<script src="modules.js?v=global1"></script>
+</body>
+</html>
